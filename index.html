@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <title>Vorrat</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Vorrat</h1>
+      <p>Kühlschrank · Tiefkühltruhe · Vorrat</p>
+    </div>
+    <span id="statusBadge" class="badge">bereit</span>
+  </header>
+
+  <main>
+    <nav class="tabs" aria-label="Hauptnavigation">
+      <button class="tab active" data-view="scan" type="button">Scannen</button>
+      <button class="tab" data-view="shopping" type="button">Einkauf</button>
+      <button class="tab" data-view="stock" type="button">Bestand</button>
+      <button class="tab" data-view="items" type="button">Artikel</button>
+    </nav>
+
+    <section id="view-scan" class="view active" aria-labelledby="scan-title">
+      <div class="card">
+        <h2 id="scan-title">QR-Code scannen</h2>
+        <p class="muted">Code auf dem Regal, Fach oder der Box scannen. Danach nur noch Menge eintragen.</p>
+        <div id="cameraBox" class="camera-box">
+          <video id="video" playsinline muted></video>
+          <canvas id="canvas" hidden></canvas>
+          <div id="cameraHint" class="camera-hint">Kamera noch nicht gestartet</div>
+        </div>
+        <div class="button-row">
+          <button id="startScanBtn" class="primary" type="button">Kamera starten</button>
+          <button id="stopScanBtn" type="button">Stop</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Manuell testen</h2>
+        <p class="muted">Falls Kamera noch nicht geht: QR-Inhalt eintippen, z. B. <strong>vorrat:milch</strong>.</p>
+        <label for="manualQr">QR-Inhalt</label>
+        <input id="manualQr" type="text" autocomplete="off" placeholder="vorrat:milch">
+        <button id="manualScanBtn" class="primary" type="button">QR übernehmen</button>
+      </div>
+    </section>
+
+    <section id="view-shopping" class="view" aria-labelledby="shopping-title">
+      <div class="section-title">
+        <h2 id="shopping-title">Einkaufszettel</h2>
+        <span id="shoppingCount" class="badge">0</span>
+      </div>
+      <div id="shoppingList" class="list"></div>
+    </section>
+
+    <section id="view-stock" class="view" aria-labelledby="stock-title">
+      <div class="section-title">
+        <h2 id="stock-title">Bestand</h2>
+        <select id="placeFilter" aria-label="Ort filtern">
+          <option value="all">Alles</option>
+          <option value="Kühlschrank">Kühlschrank</option>
+          <option value="Tiefkühltruhe">Tiefkühltruhe</option>
+          <option value="Vorrat">Vorrat</option>
+        </select>
+      </div>
+      <div id="stockList" class="list"></div>
+    </section>
+
+    <section id="view-items" class="view" aria-labelledby="items-title">
+      <div class="card">
+        <h2 id="items-title">Artikel anlegen</h2>
+        <div class="grid">
+          <label>Artikelname
+            <input id="newName" type="text" placeholder="z. B. Hafermilch">
+          </label>
+          <label>Ort
+            <select id="newPlace">
+              <option>Kühlschrank</option>
+              <option>Tiefkühltruhe</option>
+              <option>Vorrat</option>
+            </select>
+          </label>
+          <label>Einheit
+            <input id="newUnit" type="text" value="Stück">
+          </label>
+          <label>Mindestbestand
+            <input id="newMin" type="number" min="0" step="1" value="1">
+          </label>
+        </div>
+        <button id="addItemBtn" class="primary" type="button">Artikel speichern</button>
+      </div>
+      <div id="itemList" class="list"></div>
+    </section>
+  </main>
+
+  <dialog id="qtyDialog">
+    <div class="dialog-content">
+      <h2 id="dialogTitle">Menge eintragen</h2>
+      <p id="dialogMeta" class="muted"></p>
+      <label for="qtyInput">Wie viel ist noch da?</label>
+      <input id="qtyInput" type="number" min="0" step="1" inputmode="numeric">
+      <div id="decision" class="decision" aria-live="polite"></div>
+      <div class="button-row">
+        <button id="saveQtyBtn" class="primary" type="button">Speichern</button>
+        <button id="cancelDialogBtn" type="button">Abbrechen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="unknownDialog">
+    <div class="dialog-content">
+      <h2>Unbekannter QR-Code</h2>
+      <p id="unknownText" class="muted"></p>
+      <p>Du kannst den Artikel unter „Artikel“ anlegen und diese QR-ID verwenden.</p>
+      <button id="closeUnknownBtn" class="primary" type="button">OK</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
